@@ -65,7 +65,13 @@ export default function GallerySection() {
               aria-label={t('Открыть фото «' + titleRu + '»', 'Open photo: ' + titleEn)}
             >
               <span className="photo-tile-image">
-                <img src={'/images/' + file} alt={t(altRu, altEn)} style={{ objectPosition: crop }} loading="lazy" decoding="async" />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  alt={t(altRu, altEn)}
+                  style={{ objectPosition: crop }}
+                  src={'/images/' + file}
+                />
                 <span className="photo-expand" aria-hidden="true"><Maximize2 size={16} /></span>
               </span>
               <span className="photo-caption">{t(titleRu, titleEn)}</span>

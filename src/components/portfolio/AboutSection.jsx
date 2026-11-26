@@ -7,12 +7,12 @@ export default function AboutSection() {
     <section className="page-shell profile-layout section-space" id="about" aria-labelledby="profile-heading">
       <figure className="profile-photo">
         <img
-          src="/images/hero-main.jpg"
           alt={t('Александр с кубком в форме «Торпедо»', 'Alexander holding a trophy in his Torpedo kit')}
           width="1022"
           height="1280"
           loading="lazy"
           decoding="async"
+          src="/images/hero-main.jpg"
         />
         <figcaption className="photo-caption">{t('Александр Куперсмит', 'Alexander Coopersmith')}</figcaption>
       </figure>

@@ -7,31 +7,47 @@ export default function FootballModel() {
   const canvas = useRef(null);
   const scene = useRef(null);
   const drag = useRef(null);
-  const [ready, setReady] = useState(false);
+  const requestModel = useRef(null);
+  const [status, setStatus] = useState('idle');
   const instructions = useId();
+  const ready = status === 'ready';
+  const unavailable = status === 'unavailable';
+  const loading = status === 'loading';
 
   useEffect(() => {
     const element = canvas.current;
     let mounted = true;
-    let library;
+    let pending = false;
+    let spinAfterLoad = false;
 
-    function setup() {
-      if (!mounted || !library || scene.current) return;
+    async function loadModel(spin = false) {
+      if (!mounted || scene.current) return;
+      spinAfterLoad ||= spin;
+      if (pending) return;
+
+      pending = true;
       try {
-        scene.current = library.createFootballScene(element);
-        setReady(Boolean(scene.current));
-      } catch {
-        setReady(false);
-      }
-    }
+        const context = element.getContext('webgl2', {
+          alpha: true, antialias: true, powerPreference: 'low-power',
+        });
+        if (!context || context.isContextLost()) {
+          setStatus('unavailable');
+          return;
+        }
 
-    function load() {
-      import('./footballScene')
-        .then((module) => {
-          library = module;
-          setup();
-        })
-        .catch(() => {});
+        setStatus('loading');
+        const { createFootballScene } = await import('./footballScene');
+        if (!mounted || context.isContextLost()) return;
+
+        scene.current = createFootballScene(element, context);
+        if (spinAfterLoad) scene.current.rotate(26);
+        setStatus('ready');
+      } catch {
+        if (mounted) setStatus('unavailable');
+      } finally {
+        pending = false;
+        spinAfterLoad = false;
+      }
     }
 
     function loseContext(event) {
@@ -39,31 +55,37 @@ export default function FootballModel() {
       scene.current?.dispose();
       scene.current = null;
       drag.current = null;
-      setReady(false);
+      setStatus('unavailable');
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
+    const restoreContext = () => { void loadModel(); };
+    requestModel.current = loadModel;
+    element.addEventListener('webglcontextlost', loseContext);
+    element.addEventListener('webglcontextrestored', restoreContext);
+
+    // Touch users get the static render until they tap the ball.
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const observer = canHover ? new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         observer.disconnect();
-        load();
+        void loadModel();
       }
-    }, { rootMargin: '40px' });
+    }, { rootMargin: '40px' }) : null;
 
-    observer.observe(element);
-    element.addEventListener('webglcontextlost', loseContext);
-    element.addEventListener('webglcontextrestored', setup);
+    observer?.observe(element);
     return () => {
       mounted = false;
-      observer.disconnect();
+      observer?.disconnect();
       element.removeEventListener('webglcontextlost', loseContext);
-      element.removeEventListener('webglcontextrestored', setup);
+      element.removeEventListener('webglcontextrestored', restoreContext);
       scene.current?.dispose();
       scene.current = null;
+      requestModel.current = null;
     };
   }, []);
 
   function startDrag(event) {
-    if (event.button !== 0 || !event.isPrimary) return;
+    if (!ready || event.button !== 0 || !event.isPrimary) return;
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -83,40 +105,51 @@ export default function FootballModel() {
   }
 
   function rotateOnClick(event) {
+    if (!ready) {
+      void requestModel.current?.(true);
+      return;
+    }
+
     if (event.detail === 0 || !drag.current?.moved) scene.current?.rotate(26);
     drag.current = null;
   }
 
   function rotateOnKey(event) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!ready || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     event.preventDefault();
     scene.current?.rotate(event.key === 'ArrowLeft' ? -18 : 18);
   }
 
   return (
-    <div className="football-model" data-ready={ready}>
+    <div className="football-model" data-status={status}>
       <button
         type="button"
         className="football-control"
-        aria-label={t('Вращать футбольный мяч', 'Rotate the football')}
+        aria-busy={loading || undefined}
         aria-describedby={ready ? instructions : undefined}
-        aria-hidden={!ready}
-        disabled={!ready}
+        disabled={unavailable}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerCancel={() => { drag.current = null; }}
         onClick={rotateOnClick}
         onKeyDown={rotateOnKey}
       >
-        <img src="/images/football-model.webp" width="480" height="480" alt="" decoding="async" />
-        <canvas ref={canvas} aria-hidden="true" />
+        <span className="football-visual" aria-hidden="true">
+          <img src="/images/football-model.webp" width="480" height="480" alt="" decoding="async" />
+          <canvas ref={canvas} />
+        </span>
+        <span className="football-hint">
+          {!unavailable && <Rotate3D size={17} aria-hidden="true" />}
+          {loading && t('Загружаем 3D', 'Loading 3D')}
+          {unavailable && t('3D недоступно', '3D unavailable')}
+          {!loading && !unavailable && t('Покрути мяч', 'Spin the ball')}
+        </span>
       </button>
-      <span className="football-hint" aria-hidden="true">
-        <Rotate3D size={17} /> {t('Покрути мяч', 'Spin the ball')}
-      </span>
-      {ready && <span id={instructions} className="sr-only">
-        {t('Перетащите мяч или используйте стрелки влево и вправо.', 'Drag the ball or use the left and right arrow keys.')}
-      </span>}
+      {ready && (
+        <span id={instructions} className="sr-only">
+          {t('Перетащите мяч или используйте стрелки влево и вправо.', 'Drag the ball or use the left and right arrow keys.')}
+        </span>
+      )}
     </div>
   );
 }

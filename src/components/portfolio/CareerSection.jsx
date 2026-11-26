@@ -43,12 +43,12 @@ export default function CareerSection() {
         </div>
         <figure className="career-photo">
           <img
-            src="/images/ingame-8.jpg"
             alt={t('Александр ловит мяч в прыжке рядом с воротами', 'Alexander jumps to catch the ball beside the goal')}
             width="1280"
             height="853"
             loading="lazy"
             decoding="async"
+            src="/images/ingame-8.jpg"
           />
           <figcaption className="photo-caption">PARI Amateur League</figcaption>
         </figure>

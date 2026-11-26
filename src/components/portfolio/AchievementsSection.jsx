@@ -20,12 +20,12 @@ export default function AchievementsSection() {
         <h2 className="display-type section-heading" id="honors-heading">{t('Награды', 'Honors')}</h2>
         <figure>
           <img
-            src="/images/hero.jpg"
             alt={t('Александр с наградой MVP Любительской лиги PARI', 'Alexander holding a PARI Amateur League MVP award')}
             width="1280"
             height="853"
             loading="lazy"
             decoding="async"
+            src="/images/hero.jpg"
           />
           <figcaption className="photo-caption">MVP · PARI Amateur League</figcaption>
         </figure>

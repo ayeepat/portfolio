@@ -120,14 +120,12 @@ function leatherGrain() {
   return texture;
 }
 
-/** @param {HTMLCanvasElement} canvas */
-export function createFootballScene(canvas) {
-  /** @type {WebGLContextAttributes} */
-  const options = { alpha: true, antialias: true, powerPreference: 'low-power' };
-  const context = canvas.getContext('webgl2', options);
-  if (!context) return null;
-
-  const renderer = new WebGLRenderer({ canvas, context, ...options });
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {WebGL2RenderingContext} context
+ */
+export function createFootballScene(canvas, context) {
+  const renderer = new WebGLRenderer({ canvas, context });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
   renderer.setClearColor(0x000000, 0);
 

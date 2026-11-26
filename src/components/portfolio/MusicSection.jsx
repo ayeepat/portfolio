@@ -20,12 +20,12 @@ export default function MusicSection() {
         </div>
         <figure className="music-photo">
           <img
-            src="/images/music-diploma.webp"
             width="862"
             height="1396"
             alt={t('Александр с красным дипломом музыкальной школы', 'Alexander with his red music school diploma')}
             loading="lazy"
             decoding="async"
+            src="/images/music-diploma.webp"
           />
           <figcaption className="photo-caption">{t('Выпуск из музыкальной школы', 'Music school graduation')}</figcaption>
         </figure>

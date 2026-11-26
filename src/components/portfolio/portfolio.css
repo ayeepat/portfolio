@@ -384,31 +384,39 @@ html {
   left: .45rem;
   z-index: 1;
   width: clamp(7.1rem, 30vw, 9.8rem);
-  display: grid;
-  justify-items: center;
-  gap: .125rem;
   pointer-events: none;
 }
 
 .football-control {
-  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .125rem;
   width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  pointer-events: none;
-  touch-action: pan-y;
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
 }
 
-.football-model[data-ready="true"] .football-control {
-  pointer-events: auto;
+.football-control:disabled {
+  pointer-events: none;
+}
+
+.football-model[data-status="ready"] .football-control {
   cursor: grab;
 }
 
-.football-model[data-ready="true"] .football-control:active {
+.football-model[data-status="ready"] .football-control:active {
   cursor: grabbing;
 }
 
-.football-control img, .football-control canvas {
+.football-visual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.football-visual img, .football-visual canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -417,11 +425,11 @@ html {
   filter: drop-shadow(0 .55rem .45rem rgb(12 21 15 / .47));
 }
 
-.football-control canvas, .football-model[data-ready="true"] .football-control img {
+.football-control canvas, .football-model[data-status="ready"] .football-control img {
   opacity: 0;
 }
 
-.football-model[data-ready="true"] .football-control canvas {
+.football-model[data-status="ready"] .football-control canvas {
   opacity: 1;
 }
 
@@ -437,8 +445,9 @@ html {
   white-space: nowrap;
 }
 
-.football-model[data-ready="false"] .football-hint {
-  visibility: hidden;
+.football-model[data-status="unavailable"] .football-hint {
+  background: var(--pitch);
+  color: var(--on-dark-muted);
 }
 
 .record-strip {
@@ -739,7 +748,7 @@ html {
   left: 50%;
   transform: translate(-50%, -50%);
   width: min(62rem, calc(100% - 1.5rem));
-  max-height: calc(100dvh - 1.5rem);
+  height: min(calc(min(68vw, 69dvh) + 7.875rem), calc(100dvh - 1.5rem));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: .55rem;
@@ -773,10 +782,8 @@ html {
 }
 
 .gallery-dialog-image {
-  display: grid;
   min-height: 0;
-  height: min(68vw, 69dvh);
-  place-items: center;
+  overflow: hidden;
   background: var(--pitch);
 }
 

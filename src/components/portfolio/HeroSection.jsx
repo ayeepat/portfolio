@@ -42,12 +42,12 @@ export default function HeroSection() {
         <figure className="cover-art">
           <div className="cover-photo">
             <img
-              src="/images/keeper-cover-1280.webp"
-              srcSet="/images/keeper-cover-640.webp 640w, /images/keeper-cover-1280.webp 1280w"
-              sizes="(min-width: 88rem) 690px, (min-width: 53rem) 52vw, 100vw"
               alt={t('Александр бежит к мячу перед воротами', 'Alexander running toward the ball in front of goal')}
               width="1280"
               height="853"
+              sizes="(min-width: 88rem) 690px, (min-width: 53rem) 48vw, 91vw"
+              srcSet="/images/keeper-cover-640.webp 640w, /images/keeper-cover-800.webp 800w, /images/keeper-cover-1080.webp 1080w, /images/keeper-cover-1280.webp 1280w"
+              src="/images/keeper-cover-1280.webp"
             />
           </div>
           <figcaption className="cover-caption">
