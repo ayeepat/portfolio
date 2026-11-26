@@ -1,65 +1,63 @@
-import { useLang } from '../../lib/LanguageContext.jsx';
-import { motion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { useLang } from '../../lib/LanguageContext';
+import FootballModel from './FootballModel';
 
-export default function HeroSection({ sportsImg, musicImg }) {
+function RecordStrip() {
+  const { t } = useLang();
+  const records = [
+    ['4×', t('Лучший вратарь', 'Best Goalkeeper')],
+    ['2024', t('Зимний чемпион Москвы', 'Moscow Winter Champion')],
+    [t('Топ 100', 'Top 100'), t('Бомбардиры PARI, сезон 2025/26', 'PARI scorers, 2025/26 season')],
+  ];
+
+  return (
+    <ul className="record-strip" aria-label={t('Главные награды', 'Career highlights')}>
+      {records.map(([value, label]) => (
+        <li key={label}>
+          <strong className="display-type">{value}</strong>
+          <span>{label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function HeroSection() {
   const { t } = useLang();
 
   return (
-    <section id="hero" className="relative h-screen overflow-hidden bg-[#08090A]">
-      <div className="absolute inset-0 flex">
-        <div className="w-1/2 h-full relative overflow-hidden">
-          <img src={sportsImg} alt="Sports" className="absolute inset-0 w-full h-full object-cover opacity-50" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#08090A] via-transparent to-[#08090A]" />
-        </div>
-        <div className="w-1/2 h-full relative overflow-hidden">
-          <img src={musicImg} alt="Trophy" className="absolute inset-0 w-full h-full object-cover opacity-40" />
-          <div className="absolute inset-0 bg-gradient-to-l from-[#08090A] via-transparent to-[#08090A]" />
-        </div>
-      </div>
-
-      <div className="absolute inset-0 bg-gradient-to-b from-[#08090A]/60 via-transparent to-[#08090A]" />
-
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <span className="text-[12vw] md:text-[10vw] font-bold text-white/[0.025] tracking-tighter whitespace-nowrap select-none">
-          ATHLETE / MUSICIAN
-        </span>
-      </div>
-
-      <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.3 }}
-        >
-          <p className="text-[#C9A87C] text-sm font-medium tracking-[0.3em] uppercase mb-6">
-            {t('Спортсмен • Музыкант • Победитель', 'Athlete • Musician • Champion')}
+    <section className="page-shell cover" id="hero" aria-labelledby="portfolio-title">
+      <div className="cover-layout">
+        <div className="cover-copy">
+          <p className="section-label">{t('Футбольный профиль', 'Player profile')}</p>
+          <h1 className="display-type cover-title" id="portfolio-title">
+            <span>{t('Александр', 'Alexander')}</span>{' '}
+            <span>{t('Куперсмит', 'Coopersmith')}</span>
+          </h1>
+          <p className="cover-intro">
+            {t('Вратарь московской академии «Торпедо».', 'Goalkeeper at Torpedo Moscow Academy.')}
           </p>
-        </motion.div>
+          <a href="#career" className="action-link">{t('Спортивная карьера', 'View career')}</a>
+        </div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.5 }}
-          className="text-5xl md:text-7xl lg:text-8xl font-bold text-white tracking-tight leading-tight mb-6"
-        >
-          {t('Александр', 'Alexander')}
-          <br />
-          <span className="text-[#C9A87C]">{t('Куперсмит', 'Coopersmith')}</span>
-        </motion.h1>
-
+        <figure className="cover-art">
+          <div className="cover-photo">
+            <img
+              src="/images/keeper-cover-1280.webp"
+              srcSet="/images/keeper-cover-640.webp 640w, /images/keeper-cover-1280.webp 1280w"
+              sizes="(min-width: 88rem) 690px, (min-width: 53rem) 52vw, 100vw"
+              alt={t('Александр бежит к мячу перед воротами', 'Alexander running toward the ball in front of goal')}
+              width="1280"
+              height="853"
+            />
+          </div>
+          <figcaption className="cover-caption">
+            <span>PARI Amateur League</span>
+          </figcaption>
+          <FootballModel />
+        </figure>
       </div>
 
-      <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-        animate={{ y: [0, 8, 0] }}
-        transition={{ repeat: Infinity, duration: 2 }}
-      >
-        <span className="text-[#8E9AAF] text-xs tracking-widest uppercase">
-          {t('Листай', 'Scroll')}
-        </span>
-        <ChevronDown size={16} className="text-[#C9A87C]" />
-      </motion.div>
+      <RecordStrip />
     </section>
   );
 }
